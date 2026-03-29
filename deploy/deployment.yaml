@@ -17,6 +17,7 @@ spec:
       containers:
         - name: kyverno-mgmt
           image: kyverno-mgmt:latest
+          imagePullPolicy: Never
           ports:
             - containerPort: 8080
           readinessProbe:
