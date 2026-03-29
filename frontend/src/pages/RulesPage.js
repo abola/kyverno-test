@@ -1,8 +1,12 @@
 import React, { useState, useEffect } from "react";
+import { Button, Alert, Typography } from "antd";
+import { PlusOutlined } from "@ant-design/icons";
 import { getMemoryPolicies, createMemoryPolicy, updateMemoryPolicy, deleteMemoryPolicy, getDefault, updateDefault } from "../api";
 import RuleTable from "../components/RuleTable";
 import RuleForm from "../components/RuleForm";
 import DefaultSetting from "../components/DefaultSetting";
+
+const { Title } = Typography;
 
 export default function RulesPage() {
   const [rules, setRules] = useState([]);
@@ -31,7 +35,6 @@ export default function RulesPage() {
   };
 
   const handleDelete = async (name) => {
-    if (!window.confirm(`確定刪除規則「${name}」？`)) return;
     try { await deleteMemoryPolicy(name); load(); } catch (e) { setError(e.message); }
   };
 
@@ -41,9 +44,11 @@ export default function RulesPage() {
 
   return (
     <div>
-      <h2>規則管理</h2>
-      {error && <div style={{ color: "red", marginBottom: 16 }}>錯誤：{error}</div>}
-      <button onClick={() => setEditing({})} style={{ marginBottom: 16 }}>新增規則</button>
+      <Title level={3}>規則管理</Title>
+      {error && <Alert type="error" message={error} closable onClose={() => setError(null)} style={{ marginBottom: 16 }} />}
+      <Button type="primary" icon={<PlusOutlined />} onClick={() => setEditing({})} style={{ marginBottom: 16 }}>
+        新增規則
+      </Button>
       {editing !== null && <RuleForm initial={editing} onSubmit={handleSubmit} onCancel={() => setEditing(null)} />}
       <RuleTable rules={rules} onEdit={setEditing} onDelete={handleDelete} />
       <DefaultSetting current={defaultLimit} onUpdate={handleUpdateDefault} />

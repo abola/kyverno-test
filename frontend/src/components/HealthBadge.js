@@ -1,19 +1,25 @@
 import React from "react";
+import { Tag, Table } from "antd";
+
+const columns = [
+  { title: "Deployment", dataIndex: "name", key: "name" },
+  {
+    title: "Ready / Desired",
+    key: "replicas",
+    render: (_, r) => `${r.readyReplicas} / ${r.desiredReplicas}`,
+  },
+];
 
 export default function HealthBadge({ healthy, deployments }) {
-  const color = healthy ? "#4caf50" : "#f44336";
-  const label = healthy ? "正常運行" : "異常";
   return (
     <div style={{ marginBottom: 24 }}>
-      <h3>Controller 狀態：<span style={{ color, marginLeft: 8 }}>{label}</span></h3>
-      <table border="1" cellPadding="8" style={{ borderCollapse: "collapse" }}>
-        <thead><tr><th>Deployment</th><th>Ready / Desired</th></tr></thead>
-        <tbody>
-          {deployments.map((d) => (
-            <tr key={d.name}><td>{d.name}</td><td>{d.readyReplicas} / {d.desiredReplicas}</td></tr>
-          ))}
-        </tbody>
-      </table>
+      <h3>
+        Controller 狀態：
+        <Tag color={healthy ? "success" : "error"} style={{ marginLeft: 8, fontSize: 14 }}>
+          {healthy ? "正常運行" : "異常"}
+        </Tag>
+      </h3>
+      <Table columns={columns} dataSource={deployments} rowKey="name" pagination={false} size="small" />
     </div>
   );
 }

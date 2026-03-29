@@ -1,39 +1,52 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect } from "react";
+import { Form, Input, Button, Card, Space } from "antd";
 
 export default function RuleForm({ initial, onSubmit, onCancel }) {
-  const [name, setName] = useState("");
-  const [labelValue, setLabelValue] = useState("");
-  const [memoryLimit, setMemoryLimit] = useState("");
-  const [namespaces, setNamespaces] = useState("");
+  const [form] = Form.useForm();
+  const isEditing = initial && initial.name;
 
   useEffect(() => {
     if (initial) {
-      setName(initial.name || "");
-      setLabelValue(initial.labelValue || "");
-      setMemoryLimit(initial.memoryLimit || "");
-      setNamespaces((initial.namespaces || []).join(", "));
+      form.setFieldsValue({
+        name: initial.name || "",
+        labelValue: initial.labelValue || "",
+        memoryLimit: initial.memoryLimit || "",
+        namespaces: (initial.namespaces || []).join(", "),
+      });
+    } else {
+      form.resetFields();
     }
-  }, [initial]);
+  }, [initial, form]);
 
-  const isEditing = initial && initial.name;
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const handleFinish = (values) => {
     onSubmit({
-      name, labelValue, memoryLimit,
-      namespaces: namespaces.split(",").map((s) => s.trim()).filter(Boolean),
+      ...values,
+      namespaces: values.namespaces.split(",").map((s) => s.trim()).filter(Boolean),
     });
   };
 
   return (
-    <form onSubmit={handleSubmit} style={{ marginBottom: 24, padding: 16, border: "1px solid #ddd" }}>
-      <h3>{isEditing ? "編輯規則" : "新增規則"}</h3>
-      <div style={{ marginBottom: 8 }}><label>名稱：</label><input value={name} onChange={(e) => setName(e.target.value)} disabled={isEditing} required /></div>
-      <div style={{ marginBottom: 8 }}><label>Label 值：</label><input value={labelValue} onChange={(e) => setLabelValue(e.target.value)} required /></div>
-      <div style={{ marginBottom: 8 }}><label>Memory Limit：</label><input value={memoryLimit} onChange={(e) => setMemoryLimit(e.target.value)} placeholder="256Mi" required /></div>
-      <div style={{ marginBottom: 8 }}><label>Namespace（逗號分隔）：</label><input value={namespaces} onChange={(e) => setNamespaces(e.target.value)} placeholder="app-web-*" required /></div>
-      <button type="submit">{isEditing ? "更新" : "建立"}</button>
-      {onCancel && <button type="button" onClick={onCancel} style={{ marginLeft: 8 }}>取消</button>}
-    </form>
+    <Card title={isEditing ? "編輯規則" : "新增規則"} style={{ marginBottom: 24 }} size="small">
+      <Form form={form} layout="inline" onFinish={handleFinish}>
+        <Form.Item name="name" label="名稱" rules={[{ required: true, pattern: /^[a-z0-9-]+$/, message: "僅允許小寫英數與 -" }]}>
+          <Input disabled={isEditing} placeholder="frontend" />
+        </Form.Item>
+        <Form.Item name="labelValue" label="Label 值" rules={[{ required: true }]}>
+          <Input placeholder="frontend" />
+        </Form.Item>
+        <Form.Item name="memoryLimit" label="Memory Limit" rules={[{ required: true, pattern: /^\d+(Mi|Gi)$/, message: "格式如 256Mi" }]}>
+          <Input placeholder="256Mi" />
+        </Form.Item>
+        <Form.Item name="namespaces" label="Namespace" rules={[{ required: true }]}>
+          <Input placeholder="app-web-*" />
+        </Form.Item>
+        <Form.Item>
+          <Space>
+            <Button type="primary" htmlType="submit">{isEditing ? "更新" : "建立"}</Button>
+            {onCancel && <Button onClick={onCancel}>取消</Button>}
+          </Space>
+        </Form.Item>
+      </Form>
+    </Card>
   );
 }

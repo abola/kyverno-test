@@ -1,31 +1,54 @@
 import React from "react";
-import { BrowserRouter, Routes, Route, NavLink } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useNavigate, useLocation } from "react-router-dom";
+import { Layout, Menu } from "antd";
+import { DashboardOutlined, SettingOutlined, WarningOutlined } from "@ant-design/icons";
 import StatusPage from "./pages/StatusPage";
 import RulesPage from "./pages/RulesPage";
 import ReportsPage from "./pages/ReportsPage";
 
-function App() {
+const { Sider, Content } = Layout;
+
+const menuItems = [
+  { key: "/", icon: <DashboardOutlined />, label: "狀態總覽" },
+  { key: "/rules", icon: <SettingOutlined />, label: "規則管理" },
+  { key: "/reports", icon: <WarningOutlined />, label: "違規報告" },
+];
+
+function AppLayout() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
   return (
-    <BrowserRouter>
-      <div style={{ display: "flex", minHeight: "100vh" }}>
-        <nav style={{ width: 200, padding: 16, borderRight: "1px solid #ddd" }}>
-          <h3>Kyverno 管理</h3>
-          <ul style={{ listStyle: "none", padding: 0 }}>
-            <li><NavLink to="/">狀態總覽</NavLink></li>
-            <li><NavLink to="/rules">規則管理</NavLink></li>
-            <li><NavLink to="/reports">違規報告</NavLink></li>
-          </ul>
-        </nav>
-        <main style={{ flex: 1, padding: 24 }}>
+    <Layout style={{ minHeight: "100vh" }}>
+      <Sider breakpoint="lg" collapsedWidth="80">
+        <div style={{ color: "#fff", textAlign: "center", padding: "16px 0", fontSize: 16, fontWeight: "bold" }}>
+          Kyverno 管理
+        </div>
+        <Menu
+          theme="dark"
+          mode="inline"
+          selectedKeys={[location.pathname]}
+          items={menuItems}
+          onClick={({ key }) => navigate(key)}
+        />
+      </Sider>
+      <Layout>
+        <Content style={{ margin: 24, padding: 24, background: "#fff", borderRadius: 8 }}>
           <Routes>
             <Route path="/" element={<StatusPage />} />
             <Route path="/rules" element={<RulesPage />} />
             <Route path="/reports" element={<ReportsPage />} />
           </Routes>
-        </main>
-      </div>
-    </BrowserRouter>
+        </Content>
+      </Layout>
+    </Layout>
   );
 }
 
-export default App;
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AppLayout />
+    </BrowserRouter>
+  );
+}
