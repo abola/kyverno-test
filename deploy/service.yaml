@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: kyverno-mgmt
+  namespace: kyverno-mgmt
+spec:
+  selector:
+    app: kyverno-mgmt
+  ports:
+    - port: 80
+      targetPort: 8080

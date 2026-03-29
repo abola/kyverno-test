@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kyverno-mgmt
+  namespace: kyverno-mgmt
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kyverno-mgmt
+  template:
+    metadata:
+      labels:
+        app: kyverno-mgmt
+    spec:
+      serviceAccountName: kyverno-mgmt
+      containers:
+        - name: kyverno-mgmt
+          image: kyverno-mgmt:latest
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /api/status/controller
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
